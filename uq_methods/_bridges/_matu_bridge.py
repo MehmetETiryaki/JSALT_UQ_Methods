@@ -8,6 +8,8 @@ from typing import Optional
 
 import numpy as np
 
+from .._third_party import missing_repo, require, third_party_root
+
 _M = None
 _EMBEDDER = None
 
@@ -18,7 +20,7 @@ def _candidate_roots(resolved_cfg: dict):
     raw = [
         os.getenv("MATU_ROOT"),
         mcfg.get("matu_root"),
-        Path(__file__).resolve().parents[3] / "third_party" / "MATU",
+        third_party_root("MATU"),
     ]
     out, seen = [], set()
     for root in raw:
@@ -44,19 +46,15 @@ def _load(resolved_cfg: Optional[dict] = None) -> dict:
                 sys.path.insert(0, str(root))
             break
     else:
-        raise ImportError(
-            "MATU not importable; no matu/cp2_matu.py found. Tried: " + ", ".join(tried) +
-            ". Set MATU_ROOT or fix matu.matu_root; clone it into third_party/ at the "
-            "pinned SHA (see third_party/README.md)."
-        )
+        raise missing_repo("MATU", tried)
+    require("tensorly", "tqdm", "sentence_transformers")
     try:
         from matu.constants import DEFAULT_EMBEDDING_MODEL
         from matu.cp2_matu import build_matrix_list, parafac2_als
         from matu.embed_logs import embed_logs
     except Exception as e:
         raise ImportError(
-            f"Failed to import MATU ({type(e).__name__}: {e}). It needs tensorly + "
-            "sentence-transformers; install the MATU extras from uq_dialogue/requirements.txt."
+            f"Failed to import MATU ({type(e).__name__}: {e})."
         ) from e
     _M = {
         "embed_logs": embed_logs,

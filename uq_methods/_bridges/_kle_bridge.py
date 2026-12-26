@@ -7,6 +7,8 @@ from typing import Optional
 
 import numpy as np
 
+from .._third_party import missing_repo, require
+
 _KLE: Optional[tuple] = None
 
 def _load(kle_root: str):
@@ -14,18 +16,20 @@ def _load(kle_root: str):
     if _KLE is None:
         root = Path(kle_root)
         if not (root / "kle").is_dir():
-            raise SystemExit(
-                f"[kle] repo not found at {root} (expected a 'kle/' package inside). "
-                "Set kle.kle_root to the kernel-language-entropy checkout.")
+            raise missing_repo("kernel-language-entropy", [root])
+        require("torch", "scipy", "networkx", "pandas", "loguru", "wandb", "datasets", "tqdm")
         if str(root) not in sys.path:
             sys.path.insert(0, str(root))
         try:
             import kle.kernels as kernels
             import kle.core as core
         except Exception as e:
-            raise SystemExit(f"[kle] failed to import the KLE repo at {root}: {e!r}")
+            raise ImportError(f"Failed to import the KLE repo at {root}: {e!r}") from e
         _KLE = (kernels, core)
     return _KLE
+
+def ensure_importable(kle_root: str) -> None:
+    _load(kle_root)
 
 def _softmax(x, axis=-1):
     x = x - np.max(x, axis=axis, keepdims=True)

@@ -23,6 +23,7 @@ def spectral_uq(
     texts = _texts(gens)
     if len(texts) < 2:
         return None
+    _spectral.ensure_importable(resolved_cfg)  # Checking the repo before loading the model
     sim = _spectral.sim_input(question, texts, affinity_mode, nli_model)
     if metric == "eigv":
         return _spectral.eigv(sim, affinity_mode, temperature, eigv_clip)

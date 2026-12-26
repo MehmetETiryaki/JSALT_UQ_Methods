@@ -19,8 +19,7 @@ def load(resolved_cfg: Optional[dict] = None):
     except Exception as e:
         raise ImportError(
             "Failed to import p_true from third_party/semantic_uncertainty "
-            f"({type(e).__name__}: {e}). Install the SE extras from "
-            "uq_dialogue/requirements.txt."
+            f"({type(e).__name__}: {e})."
         ) from e
     _PT = {"calculate_p_true": calculate_p_true}
     return _PT

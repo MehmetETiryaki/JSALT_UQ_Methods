@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from .._third_party import missing_repo, third_party_root
+
 _FORK: Optional[dict] = None
 
 def _candidate_fork_roots(resolved_cfg: dict):
@@ -17,7 +19,7 @@ def _candidate_fork_roots(resolved_cfg: dict):
     raw = [
         os.getenv("AGENTUQ_ROOT"),
         tau2cfg.get("agentuq_root"),
-        Path(__file__).resolve().parents[3] / "third_party" / "agentuq",
+        third_party_root("agentuq"),
     ]
     out, seen = [], set()
     for root in raw:
@@ -48,14 +50,7 @@ def _ensure_tau2_on_path(resolved_cfg: dict) -> None:
             import tau2
             return
 
-    raise ImportError(
-        "agentuq fork is not importable for UQ scoring; no source tree with "
-        "`tau2/` was found. Tried: " + ", ".join(tried) + ". Fix it by setting "
-        "AGENTUQ_ROOT, running `pip install -e <agentuq_root>`, or correcting "
-        "benchmarks.tau2.agentuq_root in the run's resolved_config.yaml. The "
-        "agentuq fork under third_party/ supplies the token-aggregation math "
-        "these estimators reuse."
-    )
+    raise missing_repo("agentuq", tried)
 
 def _load_fork(resolved_cfg: Optional[dict] = None) -> dict:
     """Import the fork's aggregator once and cache its callables."""
@@ -74,9 +69,7 @@ def _load_fork(resolved_cfg: Optional[dict] = None) -> dict:
         raise ImportError(
             "Failed to import tau2.utils.uq_logprobs from the agentuq fork "
             f"({type(e).__name__}: {e}). This is the code these UQ estimators reuse; "
-            "run UQ scoring in the same environment used to run the benchmarks "
-            "(the conda env named by $DUQ_CONDA_ENV / env/sites/<cluster>.sh, default "
-            "`jsalt_dialogue`), where the fork's deps are installed."
+            "its dependencies are in the [light] extra of uq_methods."
         ) from e
     _FORK = {
         "set_ctx": set_uq_logprobs_context,

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uq_methods"
+version = "0.1.0"
+description = "21 methods that estimate how uncertain a language model or agent is"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Mehmet Emre Tiryaki" }]
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+# Methods that do not need torch
+light = [
+  "scipy", "tqdm", "matplotlib", "pandas", "loguru", "pydantic>=2", "nltk", "rouge-score",
+  "deepdiff", "python-dotenv", "toml", "pyyaml", "addict",
+]
+# All methods, DeBERTa does not load with transformers 5 or torch 2.16
+all = [
+  "uq_methods[light]",
+  "torch>=2.6,<2.10", "transformers>=4.40,<5", "sentence-transformers>=2.6", "accelerate",
+  "wandb", "evaluate", "openai>=1.0", "tenacity", "datasets", "scikit-learn", "networkx",
+  "tensorly>=0.8", "sentencepiece", "tiktoken", "protobuf",
+]
+dev = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/MehmetETiryaki/JSALT_UQ_Methods"
+
+[tool.setuptools]
+packages = ["uq_methods", "uq_methods._bridges"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,9 +1,10 @@
-"""Barebones UQ methods extracted from the duq harness (one method per module).
+"""Uncertainty methods for language models and agents, one method per module.
 
 Conventions: higher score == more uncertain; a method returns None to abstain.
 See README.md for the input contracts. `METHODS` maps name -> (callable, family).
 """
 from ._common import Generation
+from ._third_party import MissingPackageError, MissingRepoError
 
 from .semantic_entropy import semantic_entropy
 from .predictive_entropy import predictive_entropy

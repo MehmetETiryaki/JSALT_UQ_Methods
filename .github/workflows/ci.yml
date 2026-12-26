@@ -1,0 +1,33 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  numpy-only:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install . pytest
+      - run: python examples/quickstart.py
+      - run: pytest -rs
+
+  all-methods:
+    runs-on: ubuntu-latest
+    env:
+      WANDB_MODE: disabled
+      UQ_METHODS_TEST_ALL: "1"  # Fail if something is missing, do not skip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install ".[all,dev]"
+      - run: python -m uq_methods.fetch
+      - run: pytest -rs

@@ -8,6 +8,8 @@ import types
 from pathlib import Path
 from typing import Optional
 
+from .._third_party import missing_repo, require, third_party_root
+
 _METRICS = None
 _RANK_FUN = None
 
@@ -20,7 +22,7 @@ def _candidate_roots(resolved_cfg: dict):
     raw = [
         os.getenv("LOGTOKU_ROOT"),
         lcfg.get("logtoku_root"),
-        Path(__file__).resolve().parents[3] / "third_party" / "logtoku",
+        third_party_root("logtoku"),
     ]
     out, seen = [], set()
     for root in raw:
@@ -41,12 +43,7 @@ def _senu_dir(resolved_cfg: Optional[dict]) -> Path:
         tried.append(str(cand))
         if (cand / "metrics.py").exists():
             return cand
-    raise ImportError(
-        "logtoku (MaHuanAAA/logtoku) is not importable; no SenU/metrics.py found. "
-        "Tried: " + ", ".join(tried) + ". Set LOGTOKU_ROOT or fix logtoku.logtoku_root "
-        "in the run config, and clone it into third_party/ at the pinned SHA (see "
-        "third_party/README.md)."
-    )
+    raise missing_repo("logtoku", tried)
 
 def _load_metrics(resolved_cfg: Optional[dict] = None):
     """Import their SenU/metrics.py (get_eu / topk) standalone."""
@@ -54,14 +51,14 @@ def _load_metrics(resolved_cfg: Optional[dict] = None):
     if _METRICS is not None:
         return _METRICS
     src = _senu_dir(resolved_cfg) / "metrics.py"
+    require("scipy")
     spec = importlib.util.spec_from_file_location("_duq_logtoku_metrics", str(src))
     mod = importlib.util.module_from_spec(spec)
     try:
         spec.loader.exec_module(mod)
     except Exception as e:
         raise ImportError(
-            f"Failed to load logtoku metrics from {src} ({type(e).__name__}: {e}). "
-            "It needs scipy (see uq_dialogue/requirements.txt)."
+            f"Failed to load logtoku metrics from {src} ({type(e).__name__}: {e})."
         ) from e
     if not hasattr(mod, "get_eu"):
         raise ImportError(f"logtoku metrics at {src} has no `get_eu`; wrong pin?")

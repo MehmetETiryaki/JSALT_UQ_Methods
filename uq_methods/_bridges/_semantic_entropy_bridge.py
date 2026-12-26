@@ -9,8 +9,10 @@ from typing import Optional
 import numpy as np
 
 from . import _nli_cache
+from .._third_party import missing_repo, require, third_party_root
 
 _SE = None
+_PACKAGES = ("torch", "transformers", "accelerate", "wandb", "evaluate", "openai", "tenacity")
 _ENTAILMENT = None
 
 def _candidate_roots(resolved_cfg: dict):
@@ -21,7 +23,7 @@ def _candidate_roots(resolved_cfg: dict):
     raw = [
         os.getenv("SEMANTIC_UNCERTAINTY_ROOT"),
         secfg.get("semantic_uncertainty_root"),
-        Path(__file__).resolve().parents[3] / "third_party" / "semantic_uncertainty",
+        third_party_root("semantic_uncertainty"),
     ]
     out, seen = [], set()
     for root in raw:
@@ -49,13 +51,7 @@ def _ensure_on_path(resolved_cfg: Optional[dict]) -> None:
         if (pkg / "uncertainty").exists():
             sys.path.insert(0, str(pkg))
             return
-    raise ImportError(
-        "semantic_uncertainty (jlko) is not importable for SE scoring; no "
-        "`uncertainty/` package found. Tried: " + ", ".join(tried) + ". Set "
-        "SEMANTIC_UNCERTAINTY_ROOT, or fix semantic_entropy.semantic_uncertainty_root "
-        "in the run config. Clone it into third_party/ at the pinned SHA (see "
-        "third_party/README.md)."
-    )
+    raise missing_repo("semantic_uncertainty", tried)
 
 def _load(resolved_cfg: Optional[dict] = None) -> dict:
     """Import the repo's SE functions once and cache them."""
@@ -64,6 +60,7 @@ def _load(resolved_cfg: Optional[dict] = None) -> dict:
         return _SE
     os.environ.setdefault("OPENAI_API_KEY", "sk-unused-deberta-path")
     _ensure_on_path(resolved_cfg)
+    require(*_PACKAGES)
     try:
         from uncertainty.uncertainty_measures.semantic_entropy import (
             DEVICE,
@@ -77,9 +74,7 @@ def _load(resolved_cfg: Optional[dict] = None) -> dict:
     except Exception as e:
         raise ImportError(
             "Failed to import semantic entropy from third_party/semantic_uncertainty "
-            f"({type(e).__name__}: {e}). It imports transformers/torch/wandb/accelerate/"
-            "evaluate at module load; install the SE extras from uq_dialogue/"
-            "requirements.txt in the scoring environment."
+            f"({type(e).__name__}: {e})."
         ) from e
     _SE = {
         "EntailmentDeberta": EntailmentDeberta,
