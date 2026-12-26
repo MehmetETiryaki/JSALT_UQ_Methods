@@ -6,15 +6,13 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Optional, Sequence
 
 import numpy as np
 
-# Bridge handles — the only place the papers' math is reached. These are vendored
-# copies (uq_methods/_bridges/), so no duq install is needed. Each bridge finds its
-# upstream repo via an env var or a default path; import is cheap (heavy repo load is
-# deferred to first use).
+from ._third_party import third_party_root
+
+# These call the original authors' code, the repos are loaded when a method first needs them
 from ._bridges import _agentuq_bridge as _agentuq
 from ._bridges import _semantic_entropy_bridge as _se
 from ._bridges import _spectral_bridge as _spectral
@@ -56,9 +54,7 @@ def _texts(gens):
 
 
 def _default_root(name: str) -> str:
-    """In-tree fallback: <umbrella>/third_party/<name>. In a fresh checkout, set the
-    repo's env var (see README) or pass the root argument (e.g. kle_root=)."""
-    return str(Path(__file__).resolve().parents[2] / "third_party" / name)
+    return str(third_party_root(name))
 
 
 def _se_cfg(nli_model, resolved_cfg):

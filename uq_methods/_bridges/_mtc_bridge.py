@@ -10,6 +10,8 @@ from collections import namedtuple
 from pathlib import Path
 from typing import Optional
 
+from .._third_party import missing_repo, require, third_party_root
+
 _MODS: dict = {}
 
 _STASTIC_CUT = "# 文件路径"
@@ -23,7 +25,7 @@ def _candidate_roots(resolved_cfg: dict):
     raw = [
         os.getenv("MTC_ROOT"),
         mcfg.get("mtc_root"),
-        Path(__file__).resolve().parents[3] / "third_party" / "multi-turn-conf",
+        third_party_root("multi-turn-conf"),
     ]
     out, seen = [], set()
     for root in raw:
@@ -43,12 +45,7 @@ def mtc_root(resolved_cfg: Optional[dict] = None) -> Path:
         tried.append(str(root))
         if (root / "src" / "prompt_base.py").exists():
             return root
-    raise ImportError(
-        "multi-turn-conf (caiqizh) is not importable; no src/prompt_base.py found. "
-        "Tried: " + ", ".join(tried) + ". Set MTC_ROOT or fix mtc.mtc_root in the "
-        "run config, and clone it into third_party/ at the pinned SHA (see "
-        "third_party/README.md)."
-    )
+    raise missing_repo("multi-turn-conf", tried)
 
 def _load_file(path: Path, name: str, stubs: dict | None = None,
                register: dict | None = None):
@@ -86,6 +83,7 @@ def _load(resolved_cfg: Optional[dict] = None) -> dict:
     if _MODS:
         return _MODS
     src = mtc_root(resolved_cfg) / "src"
+    require("tqdm", "matplotlib", "pandas", "scipy")
 
     pb = _load_file(src / "prompt_base.py", "_duq_mtc_prompt_base")
 

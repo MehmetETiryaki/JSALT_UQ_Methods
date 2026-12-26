@@ -2,7 +2,7 @@
 
 Build the prompt, send it to the model for the option-token logprobs, then convert.
 """
-# Requires: semantic_uncertainty — https://github.com/jlko/semantic_uncertainty @ a8d9aa8
+# Requires: no external repo, prompt format is from https://github.com/jlko/semantic_uncertainty @ a8d9aa8
 from __future__ import annotations
 
 from typing import Optional

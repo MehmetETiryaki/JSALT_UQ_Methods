@@ -18,13 +18,12 @@ def sar(
     resolved_cfg: Optional[dict] = None,
 ) -> Optional[float]:
     """method = sentsar | sar | tokensar. sar/tokensar need per-token `tokens`."""
-    import torch
-
     valid = {"sentsar", "sar", "tokensar"}
     if method not in valid:
         raise ValueError(f"method must be one of {sorted(valid)} (got {method!r})")
     rcfg = resolved_cfg or {"sar": {"sar_root": _default_root("SAR")}}
     _sar.ensure_importable(rcfg)
+    import torch
 
     texts, seq_nlls, kept = [], [], []
     for g in gens:

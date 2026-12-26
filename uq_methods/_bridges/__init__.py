@@ -1,1 +1,1 @@
-"""Vendored copies of the duq bridge shims (the glue to each upstream repo)."""
+"""Code that connects the methods to the original repos."""

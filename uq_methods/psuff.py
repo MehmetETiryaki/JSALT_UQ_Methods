@@ -15,8 +15,8 @@ def psuff_ab_from_text(text: str, logprobs_content: list,
     rows = _mtc.to_rows(logprobs_content)
     if not rows:
         return None
-    row = _mtc.find_ab_position(text, rows)
-    return None if row is None else _mtc.p_ab(row)
+    pos = _mtc.find_ab_position(text, rows)
+    return None if pos is None else _mtc.p_ab(rows[pos])
 
 
 def psuff_yesno_from_logprob_content(logprobs_content: list,

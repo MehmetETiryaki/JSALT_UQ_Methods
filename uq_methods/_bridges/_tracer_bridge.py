@@ -9,6 +9,8 @@ from typing import Optional
 
 import numpy as np
 
+from .._third_party import missing_repo, require, third_party_root
+
 _MOD = None
 _EMB_MODEL = None
 _EMB_CACHE: dict = {}
@@ -20,7 +22,7 @@ def _candidate_roots(resolved_cfg: dict):
     raw = [
         os.getenv("AGENT_TRACER_ROOT"),
         tcfg.get("agent_tracer_root"),
-        Path(__file__).resolve().parents[3] / "third_party" / "agent-tracer",
+        third_party_root("agent-tracer"),
     ]
     out, seen = [], set()
     for root in raw:
@@ -53,15 +55,8 @@ def _load_embedder(model_name: str):
     global _EMB_MODEL
     if _EMB_MODEL is not None:
         return _EMB_MODEL
-    try:
-        from sentence_transformers import SentenceTransformer
-    except ImportError as e:
-        raise ImportError(
-            "sentence-transformers is required for TRACER's Da/Do semantic distances "
-            f"({e}). Install the TRACER extra from uq_dialogue/requirements.txt. "
-            "Refusing to run without an embedder: agent-tracer would silently return "
-            "0.0 distances and TRACER would collapse to entropy-only."
-        ) from e
+    require("sentence_transformers")
+    from sentence_transformers import SentenceTransformer
     _EMB_MODEL = SentenceTransformer(model_name)
     return _EMB_MODEL
 
@@ -79,11 +74,8 @@ def load(resolved_cfg: Optional[dict] = None):
             path = p
             break
     if path is None:
-        raise ImportError(
-            "agent-tracer not found for TRACER scoring. Tried: " + ", ".join(tried) +
-            ". Set AGENT_TRACER_ROOT or fix tracer.agent_tracer_root; clone it into "
-            "third_party/ at the pinned SHA (see third_party/README.md)."
-        )
+        raise missing_repo("agent-tracer", tried)
+    require("loguru", "pydantic")
     spec = importlib.util.spec_from_file_location("duq_agent_tracer_uncertainty", path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["duq_agent_tracer_uncertainty"] = mod

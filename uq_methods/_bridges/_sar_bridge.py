@@ -10,6 +10,8 @@ from typing import Optional
 
 import numpy as np
 
+from .._third_party import missing_repo, require, third_party_root
+
 _SAR = None
 _XENC: dict = {}
 
@@ -20,7 +22,7 @@ def _candidate_roots(resolved_cfg: dict):
     raw = [
         os.getenv("SAR_ROOT"),
         sarcfg.get("sar_root"),
-        Path(__file__).resolve().parents[3] / "third_party" / "SAR",
+        third_party_root("SAR"),
     ]
     out, seen = [], set()
     for root in raw:
@@ -48,12 +50,8 @@ def _load(resolved_cfg: Optional[dict] = None) -> dict:
             src = cand
             break
     if src is None:
-        raise ImportError(
-            "SAR (jinhaoduan/SAR) is not importable; no src/compute_uncertainty.py "
-            "found. Tried: " + ", ".join(tried) + ". Set SAR_ROOT or fix sar.sar_root "
-            "in the run config, and clone it into third_party/ at the pinned SHA "
-            "(see third_party/README.md)."
-        )
+        raise missing_repo("SAR", tried)
+    require("torch")
 
     stub_names = ["config", "sklearn", "sklearn.metrics", "pandas"]
     saved = {n: sys.modules.get(n) for n in stub_names}
@@ -104,12 +102,8 @@ def token_sar(cached_data: dict):
 def _cross_encoder(model_name: str):
     """Cached CrossEncoder(model_name, num_labels=1), exactly as SAR constructs it."""
     if model_name not in _XENC:
-        try:
-            from sentence_transformers.cross_encoder import CrossEncoder
-        except ImportError as e:
-            raise SystemExit(
-                "SAR sentence similarity needs sentence-transformers "
-                f"(CrossEncoder). Install it in the scoring env. ({e})")
+        require("sentence_transformers")
+        from sentence_transformers.cross_encoder import CrossEncoder
         _XENC[model_name] = CrossEncoder(model_name=model_name, num_labels=1)
     return _XENC[model_name]
 

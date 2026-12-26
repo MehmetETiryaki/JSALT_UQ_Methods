@@ -9,6 +9,7 @@ from typing import Optional
 import numpy as np
 
 from . import _nli_cache
+from .._third_party import missing_repo, require, third_party_root
 
 _PRIM = None
 _NLI = None
@@ -20,7 +21,7 @@ def _candidate_roots(resolved_cfg: dict):
     raw = [
         os.getenv("UQNLG_ROOT"),
         secfg.get("uqnlg_root"),
-        Path(__file__).resolve().parents[3] / "third_party" / "UQ-NLG",
+        third_party_root("UQ-NLG"),
     ]
     out, seen = [], set()
     for root in raw:
@@ -49,18 +50,14 @@ def _load(resolved_cfg: Optional[dict] = None) -> dict:
                 sys.path.insert(0, str(root))
                 break
         else:
-            raise ImportError(
-                "UQ-NLG not importable for spectral UQ; no pipeline/clustering.py found. "
-                "Tried: " + ", ".join(tried) + ". Set UQNLG_ROOT or fix "
-                "spectral_uq.uqnlg_root; clone it into third_party/ (see README)."
-            )
+            raise missing_repo("UQ-NLG", tried)
+        require("torch", "matplotlib", "pandas", "sklearn")
         try:
             from pipeline.clustering import SpetralClusteringFromLogits, get_affinity_mat
         except Exception as e:
             raise ImportError(
                 "Failed to import UQ-NLG pipeline.clustering "
-                f"({type(e).__name__}: {e}). It top-imports matplotlib/sklearn/scipy; "
-                "install the spectral extras from uq_dialogue/requirements.txt."
+                f"({type(e).__name__}: {e})."
             ) from e
     _PRIM = {"Spectral": SpetralClusteringFromLogits, "get_affinity_mat": get_affinity_mat}
     return _PRIM
@@ -92,6 +89,7 @@ def get_nli(model_name: str, resolved_cfg: Optional[dict] = None):
 
 def pairwise_nli(question: str, gens: list, model_name: str):
     """(N,N,3) NLI logits over `gens` with UQ-NLG's question-prefix convention."""
+    require("torch", "transformers")
     import torch
 
     q = (question or "").strip()

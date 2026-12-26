@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import threading
 
+from .._third_party import require
+
 _CACHE: dict = {}
 _LOCK = threading.Lock()
 
@@ -71,6 +73,7 @@ def device() -> str:
 
 def load(model_name: str, dev: str | None = None):
     """Return (tokenizer, model) for `model_name`, loading at most once per process."""
+    require("torch", "transformers")
     dev = dev or device()
     key = (model_name, dev)
     with _LOCK:

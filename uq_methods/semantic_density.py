@@ -1,5 +1,6 @@
 """Semantic Density (Qiu & Miikkulainen 2024): uncertainty = 1 - SD."""
-# Requires: UQ-NLG — https://github.com/zlin7/UQ-NLG @ ecaea91  (NLI model; SD math follows cognizant-ai-labs/semantic-density-paper)
+# Requires: no external repo, only torch and transformers for the NLI model
+# Follows https://github.com/cognizant-ai-labs/semantic-density-paper (non-commercial license)
 from __future__ import annotations
 
 from typing import Optional, Sequence
