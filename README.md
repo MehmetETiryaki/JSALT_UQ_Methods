@@ -2,9 +2,9 @@
 
 [![tests](https://github.com/MehmetETiryaki/JSALT_UQ_Methods/actions/workflows/ci.yml/badge.svg)](https://github.com/MehmetETiryaki/JSALT_UQ_Methods/actions/workflows/ci.yml)
 
-21 methods for estimating how uncertain a language model or an agent is, in one Python package. BBN Technologies used it in a project.
+21 UQ methods for estimating how uncertain a language model or an agent is. These happen to be very scattered, so I combined these in an effort to be able to easily benchmark them.
 
-Most of these are wrappers of other people's code, the table below shows which ones and links to the papers.
+Most of these are wrappers of other people's code, the table below links to the papers.
 
 ## Install
 
@@ -19,7 +19,7 @@ pip install "uq_methods[all] @ git+https://github.com/MehmetETiryaki/JSALT_UQ_Me
 python -m uq_methods.fetch
 ```
 
-The second command downloads the original repos (about 2 MB, needs git). You can also give it names, for example `python -m uq_methods.fetch SAR logtoku`. If something is missing, the error tells you what to run.
+The second command downloads the original repos (about 2 MB, needs git). You can also give it names, for example `python -m uq_methods.fetch SAR logtoku`.
 
 Use `[light]` instead of `[all]` if you do not want torch, see the Install column.
 
@@ -63,7 +63,7 @@ Exceptions:
 
 ## Methods
 
-The methods do not run your language model, you give them its outputs. Some of them load their own model from Hugging Face, this is the Loads column. A GPU is not required.
+The methods take the outputs from your system. Some of them load their own model from Hugging Face, this is the Loads column. A GPU is not required but would be helpful for methods that use encoder based models.
 
 | Method | Family | Inputs | Install | Loads | Code | Paper |
 |---|---|---|---|---|---|---|
@@ -91,11 +91,9 @@ The methods do not run your language model, you give them its outputs. Some of t
 
 `dlexsim` uses METEOR by default, for that you also need to run `python -m nltk.downloader wordnet`. METEOR gives 0.5 similarity to two identical one word answers, so use `jaccard` or `rougel` if your answers are very short.
 
-`METHODS` has all of these as a dict, name to (function, family).
-
 ## Credit
 
-Please cite the original paper if you use a method. The original repos are not copied here, `fetch` downloads them at these commits:
+Please cite the original paper if you use a method. I am not the author for any of these and take no credit for the methods themselves. The original repos are not copied here, `fetch` downloads them at these commits:
 
 | Repo | Pinned commit | License |
 |---|---|---|
